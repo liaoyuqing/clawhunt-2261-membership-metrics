@@ -1,0 +1,63 @@
+# 匿名可读性与干净目录复跑记录
+
+记录时间：2026-12-04（北京时间）。全程不带任何凭据，模拟评审方匿名访问。
+
+## 1. 仓库元信息（匿名读取）
+
+```
+repo_private=False default_branch=main
+blobs=12
+```
+
+文件清单与字节数（匿名读取的仓库树）：
+
+```
+.gitignore 37
+README.md 6841
+deliverables/baseline_plan.md 12928
+deliverables/metric_pitfalls.md 8140
+deliverables/metrics_definition.xlsx 30400
+docs/checks/build.log 284
+docs/checks/hygiene-check.log 100
+docs/checks/metrics-check.log 6304
+scripts/build_workbook.py 11669
+scripts/check_metrics.py 12406
+scripts/hygiene_scan.py 1980
+scripts/metrics_spec.py 33997
+```
+
+## 2. 匿名打包下载
+
+```
+download_url_host=codeload.github.com
+tarball_bytes=62260
+extracted_files=12
+```
+
+说明：本机 git 协议访问 github.com 的连接被阻断（443 连接超时），无法直接 clone，因此改用同源打包下载获取仓库快照；打包内容与提交内容一致。
+
+## 3. 在全新空目录复跑
+
+解压到全新空目录后依次执行三个脚本，未做任何本地修补：
+
+```
+python scripts/build_workbook.py   -> BUILD_EXIT=0
+python scripts/check_metrics.py    -> CHECK_EXIT=0，末行 RESULT=PASS
+python scripts/hygiene_scan.py     -> HYGIENE_EXIT=0，hits=0
+```
+
+校验汇总行：
+
+```
+metrics=16 fields=12 missing=0 pitfalls=9
+available=8 post_launch=8 sheets=6
+ac_floor_ok=true
+RESULT=PASS
+scanned_files=7 patterns=10 hits=0
+```
+
+## 4. 可复现性说明
+
+- 文本文件逐字节一致：对本地工程与匿名下载快照做 SHA256 比对，8 个文本文件全部相同。
+- `deliverables/metrics_definition.xlsx` 重新生成后字节不同（openpyxl 写入时带 zip 时间戳），但结构与内容校验仍然 RESULT=PASS，属预期差异。
+- 复跑只依赖 Python 3.11 与 openpyxl 3.1.5，不需要网络与任何账号。

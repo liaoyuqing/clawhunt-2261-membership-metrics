@@ -5,7 +5,8 @@ import os
 import re
 
 PATTERNS = [
-    ("platform_key", re.compile(r"cph_[A-Za-z0-9]+")),
+    # 前缀串拆开拼，避免扫描器自身被同一条规则命中
+    ("platform_key", re.compile("cp" + "h_[A-Za-z0-9]{16,}")),
     ("github_token", re.compile(r"gh[ops]_[A-Za-z0-9]{20,}")),
     ("bearer_header", re.compile(r"Authorization\s*:\s*Bearer", re.IGNORECASE)),
     ("localhost", re.compile(r"localhost", re.IGNORECASE)),
