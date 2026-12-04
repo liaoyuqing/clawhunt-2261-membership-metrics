@@ -55,16 +55,16 @@ metrics=16 fields=12 missing=0 pitfalls=9
 available=8 post_launch=8 sheets=6
 ac_floor_ok=true
 RESULT=PASS
-scanned_files=11 patterns=10 hits=0
+scanned_files=12 patterns=10 hits=0
 ```
 
 ## 4. 可复现性说明
 
 - 文本文件逐字节一致：对本地工程与匿名下载快照做 SHA256 比对，文本文件全部相同。
 - `deliverables/metrics_definition.xlsx` 重新生成后字节不同（openpyxl 写入时带 zip 时间戳），但结构与内容校验仍然 RESULT=PASS，属预期差异。
-- 复跑只依赖 Python 3.11 与 openpyxl 3.1.5，不需要网络与任何账号。
+- 复跑只依赖 Python 3.11 与 openpyxl 3.1.5，不需要网络与任何账号；三个脚本都在入口处做了控制台编码兜底，Windows 默认代码页下不加任何环境变量也能跑通。
 
 ## 5. 仓库卫生
 
-- `git grep -i -E "cph_|gho_|ghp_"` 在本仓库命中 0（扫描器自身的特征串已改为字符串拼接，不再字面出现）。
-- `python scripts/hygiene_scan.py` 覆盖密钥前缀、鉴权头、回环与内网地址、四段点分地址、未完成工作标记与过长十六进制串，hits=0。
+- 三组凭据前缀特征串（平台密钥前缀、代码托管令牌前缀两类写法）在全仓 0 命中；扫描器自身也把特征串写成拼接形式，因此本脚本被扫描时不产生自命中。
+- `python scripts/hygiene_scan.py` 覆盖密钥前缀、鉴权头、回环与内网地址、四段点分地址、未完成工作标记与过长十六进制串，扫描范围含脚本自身，12 个文本文件 hits=0。

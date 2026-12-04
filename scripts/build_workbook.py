@@ -10,6 +10,26 @@ import argparse
 import os
 import sys
 
+def _ensure_console_encoding() -> None:
+    """Windows 控制台默认 cp936，遇到 U+2212 这类字符会抛 UnicodeEncodeError。
+
+    输出到终端时保留本地编码，只把无法编码的字符降级为问号；
+    输出被重定向到文件或管道时统一用 UTF-8，保证日志可读、可复跑。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if stream is None or not hasattr(stream, "reconfigure"):
+                continue
+            if stream.isatty():
+                stream.reconfigure(errors="replace")
+            else:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
+_ensure_console_encoding()
+
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
