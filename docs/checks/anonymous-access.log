@@ -1,30 +1,31 @@
 # 匿名可读性与干净目录复跑记录
 
-记录时点：2026-12-04 23:10（北京时间）。全程不带任何凭据，模拟评审方匿名访问。
+记录时点：2026-12-05 00:20（北京时间）。全程不带任何凭据，模拟评审方匿名访问。本文件每次提交后按当次快照更新其余文件字节数，故不列自身大小。
 
 ## 1. 仓库元信息（匿名读取）
 
 ```
 repo_private=False
 default_branch=main
-blobs=13
+blobs=14
 ```
 
-文件清单（匿名读取的仓库树，本文件大小随内容变化故不列自身字节数）：
+文件清单（匿名读取的仓库树）：
 
 ```
 .gitignore 37
-README.md 6841
+README.md 7563
 deliverables/baseline_plan.md 12928
 deliverables/metric_pitfalls.md 8140
-deliverables/metrics_definition.xlsx 30400
+deliverables/metrics_definition.xlsx 30399
 docs/checks/anonymous-access.log  本文件
 docs/checks/build.log 194
+docs/checks/console-encoding.log 625
 docs/checks/hygiene-check.log 53
 docs/checks/metrics-check.log 5364
-scripts/build_workbook.py 11669
-scripts/check_metrics.py 12406
-scripts/hygiene_scan.py 2061
+scripts/build_workbook.py 12394
+scripts/check_metrics.py 13131
+scripts/hygiene_scan.py 2778
 scripts/metrics_spec.py 33997
 ```
 
@@ -32,8 +33,8 @@ scripts/metrics_spec.py 33997
 
 ```
 download_url_host=codeload.github.com  (无凭据，HTTP 200)
-tarball_bytes=约 62 KB
-extracted_files=13
+tarball_bytes=约 63 KB
+extracted_files=14
 ```
 
 说明：本机 git 协议访问 github.com 的连接被阻断（443 连接超时），无法直接 clone，因此改用同源打包下载获取仓库快照；打包内容即远端 main 的提交内容。
@@ -43,9 +44,9 @@ extracted_files=13
 解压到全新空目录后依次执行三个脚本，未做任何本地修补：
 
 ```
-python scripts/build_workbook.py   -> BUILD_EXIT=0
+python scripts/build_workbook.py   -> BUILD_EXIT=0，末行 metrics=16 pitfalls=9 size_kb=29.7
 python scripts/check_metrics.py    -> CHECK_EXIT=0，末行 RESULT=PASS
-python scripts/hygiene_scan.py     -> HYGIENE_EXIT=0，hits=0
+python scripts/hygiene_scan.py     -> HYGIENE_EXIT=0，末行 RESULT=PASS
 ```
 
 校验汇总行：
@@ -55,16 +56,16 @@ metrics=16 fields=12 missing=0 pitfalls=9
 available=8 post_launch=8 sheets=6
 ac_floor_ok=true
 RESULT=PASS
-scanned_files=12 patterns=10 hits=0
+scanned_files=13 patterns=10 hits=0
 ```
 
 ## 4. 可复现性说明
 
 - 文本文件逐字节一致：对本地工程与匿名下载快照做 SHA256 比对，文本文件全部相同。
 - `deliverables/metrics_definition.xlsx` 重新生成后字节不同（openpyxl 写入时带 zip 时间戳），但结构与内容校验仍然 RESULT=PASS，属预期差异。
-- 复跑只依赖 Python 3.11 与 openpyxl 3.1.5，不需要网络与任何账号；三个脚本都在入口处做了控制台编码兜底，Windows 默认代码页下不加任何环境变量也能跑通。
+- 复跑只依赖 Python 3.11 与 openpyxl 3.1.5，不需要网络与任何账号；三个脚本都在入口处做了控制台编码兜底，Windows 默认代码页下不加任何环境变量也能跑通，cp936 控制台实录见 `docs/checks/console-encoding.log`。
 
 ## 5. 仓库卫生
 
-- 三组凭据前缀特征串（平台密钥前缀、代码托管令牌前缀两类写法）在全仓 0 命中；扫描器自身也把特征串写成拼接形式，因此本脚本被扫描时不产生自命中。
-- `python scripts/hygiene_scan.py` 覆盖密钥前缀、鉴权头、回环与内网地址、四段点分地址、未完成工作标记与过长十六进制串，扫描范围含脚本自身，12 个文本文件 hits=0。
+- 两类凭据前缀特征串（平台密钥前缀、代码托管令牌前缀）在全仓 0 命中；扫描器自身也把特征串写成拼接形式，因此本脚本被扫描时不产生自命中。
+- `python scripts/hygiene_scan.py` 覆盖密钥前缀、鉴权头、回环与内网地址、四段点分地址、未完成工作标记与过长十六进制串，扫描范围含脚本自身，13 个文本文件 hits=0。

@@ -1,0 +1,18 @@
+﻿# console-encoding check: plain Windows console (cp936), PYTHONIOENCODING unset
+# host: Microsoft Windows 11 专业版 / Windows PowerShell 5.1.26100.9818 / Python 3.11.9
+# command form: cmd /c "chcp 936 >nul && python <script> > out.txt 2>&1"
+
+$ python scripts\build_workbook.py   (console cp936, redirected to file)
+  exit=0
+  lines=3
+  last: metrics=16 pitfalls=9 size_kb=29.7
+
+$ python scripts\check_metrics.py   (console cp936, redirected to file)
+  exit=0
+  lines=63
+  last: RESULT=PASS
+
+$ python scripts\hygiene_scan.py   (console cp936, redirected to file)
+  exit=0
+  lines=2
+  last: RESULT=PASS

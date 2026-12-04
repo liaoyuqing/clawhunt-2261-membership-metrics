@@ -30,7 +30,7 @@ PATTERNS = [
     # 前缀串拆开拼，避免扫描器自身被同一条规则命中
     ("platform_key", re.compile("cp" + "h_[A-Za-z0-9]{16,}")),
     ("github_token", re.compile("gh" + "[ops]_[A-Za-z0-9]{20,}")),
-    ("bearer_header", re.compile("Author" + "ization" + r"\s*:\s*" + "Bea" + "rer", re.IGNORECASE)),
+    ("auth_header", re.compile("Author" + "ization" + r"\s*:\s*" + "Bea" + "rer", re.IGNORECASE)),
     ("loopback_host", re.compile("local" + "host", re.IGNORECASE)),
     ("loopback_ip", re.compile(r"\b127\." + r"0\.0\.1\b")),
     ("bare_ipv4", re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")),

@@ -5,7 +5,7 @@
 - 口径表：`deliverables/metrics_definition.xlsx`（6 张工作表，含可得性/可信度下拉校验）
 - 采集方案：`deliverables/baseline_plan.md`
 - 易错点清单：`deliverables/metric_pitfalls.md`（P1–P9，每条带可代入的虚构数值示例）
-- 校验脚本：`scripts/check_metrics.py`，实测输出见 `docs/checks/metrics-check.log`
+- 校验脚本：`scripts/check_metrics.py`，实测输出见 `docs/checks/metrics-check.log`；扫描脚本 `scripts/hygiene_scan.py`，输出见 `docs/checks/hygiene-check.log`
 
 所有企业、面积、工单、问卷数值均为虚构示例，不含任何真实企业、个人信息或客户名称。
 
@@ -15,8 +15,8 @@
 | --- | --- |
 | 运行时 | Python 3.11 或以上（实测 3.11.9） |
 | 依赖库 | openpyxl 3.1.5（仅读写 xlsx，无网络调用） |
-| 操作系统 | Windows / Linux / macOS 均可（实测 Windows 10 19045 默认代码页与 UTF-8 终端两种环境） |
-| 控制台编码 | 无需设置 `PYTHONIOENCODING`：三个脚本入口都会把输出流切到 UTF-8（输出到终端时保留本地编码，仅把无法编码的字符降级），避免中文减号等字符触发 UnicodeEncodeError |
+| 操作系统 | Windows / Linux / macOS 均可（实测 Windows 11 26100 / Python 3.11.9：cp936 控制台与 UTF-8 重定向两种输出环境） |
+| 控制台编码 | 无需设置 `PYTHONIOENCODING`：三个脚本入口都会把输出流切到 UTF-8（输出到终端时保留本地编码，仅把无法编码的字符降级），避免中文减号等字符触发 UnicodeEncodeError；cp936 控制台三脚本退码实录见 `docs/checks/console-encoding.log` |
 | 外部账号 | 无。不需要数据库、不需要网络，也不需要任何平台凭据 |
 
 安装与运行（仓库根目录执行）：
@@ -25,6 +25,7 @@
 python -m pip install openpyxl
 python scripts/build_workbook.py
 python scripts/check_metrics.py
+python scripts/hygiene_scan.py
 ```
 
 预期输出（`build_workbook.py`）：
@@ -57,8 +58,10 @@ scripts/
   build_workbook.py         由数据源生成 xlsx
   check_metrics.py          一致性校验（字段齐全、公式可算、双口径在场、可得性合规、易错点带数值）
 docs/checks/
+  build.log                 build_workbook.py 的真实运行输出
   metrics-check.log         check_metrics.py 的真实运行输出
   hygiene-check.log         敏感串与禁词扫描结果（覆盖脚本自身）
+  console-encoding.log      cp936 控制台、不设 PYTHONIOENCODING 时的三脚本退出码实录
 ```
 
 Excel 与 Markdown 不是两套内容：口径数据只在 `scripts/metrics_spec.py` 里写一次，xlsx 由 `build_workbook.py` 生成；两份 Markdown 是给人读的展开版，其编号与关键段落由 `check_metrics.py` 反向核对。
@@ -116,6 +119,7 @@ cd <仓库目录>
 python -m pip install openpyxl
 python scripts/build_workbook.py
 python scripts/check_metrics.py
+python scripts/hygiene_scan.py
 ```
 
 若 `check_metrics.py` 输出了 `RESULT=FAILED`，按最后列出的失败项逐条修复；失败项名称就是检查项名称，例如「12 个字段逐格非空」会直接给出第几行第几个字段。
